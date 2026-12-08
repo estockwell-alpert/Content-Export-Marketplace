@@ -1,4 +1,4 @@
-import { EdgeItemQueryTemplate, AuthoringPathFragment, AuthoringTemplatesFragment, AuthoringLangFragment, AuthoringSearchQueryTemplate, EdgeLangFragment, EdgeSearchQueryTemplate, SchemaQueryTemplate, AllFieldsFragment } from "@/templates/searchQueryTemplate";
+import { EdgeItemQueryTemplate, AuthoringPathFragment, AuthoringTemplatesFragment, AuthoringLangFragment, AuthoringItemIdFragment, AuthoringSearchQueryTemplate, EdgeLangFragment, EdgeSearchQueryTemplate, SchemaQueryTemplate, AllFieldsFragment, AuthoringAllVersionsFragment, AuthoringLatestVersionFragment } from "@/templates/searchQueryTemplate";
 
 export const GetEdgeItemQuery = (itemId: string, language: string): string => {
   const query = EdgeItemQueryTemplate.replace('[ID]', itemId).replace('[LANG]', language);
@@ -12,13 +12,28 @@ export const GetSearchQuery = (
   fields?: string,
   languages?: string,
   cursor?: string,
-  allFields?: boolean
+  allFields?: boolean,
+  version?: string,
+  allVersionsOfStartItem?: boolean,
+  allVersionsOfAllItems?: boolean,
 ): string => {
+  const parsedStartItems = startItems
+    ?.split(',')
+    .map(x => x.trim())
+    .filter(x => x !== '') ?? [];
+
+  const hasSingleStartItem = parsedStartItems.length === 1;
+  const hasSpecificVersion = version !== undefined && version.trim() !== '';
+  const wantsStartItemVersionMode = allVersionsOfStartItem || hasSpecificVersion;
+  const startItemOnly = wantsStartItemVersionMode && hasSingleStartItem;
+  const includeAllVersionsForAllItems = allVersionsOfAllItems === true;
+  const includeAllVersionsForStartItem = allVersionsOfStartItem === true && startItemOnly;
+  const includeSpecificVersionForStartItem = hasSpecificVersion && startItemOnly && !includeAllVersionsForStartItem && !includeAllVersionsForAllItems;
+
   let pathFragment = '';
-  if (startItems) {
-    const paths = startItems.split(',');
-    for (let i = 0; i < paths.length; i++) {
-      const path = paths[i].trim().toLowerCase().replaceAll('{', '').replaceAll('}', '').replaceAll('-', '');
+  if (parsedStartItems.length > 0) {
+    for (let i = 0; i < parsedStartItems.length; i++) {
+      const path = parsedStartItems[i].toLowerCase().replaceAll('{', '').replaceAll('}', '').replaceAll('-', '');
       pathFragment += AuthoringPathFragment.replace('GUID', path);
     }
   }
@@ -46,12 +61,37 @@ export const GetSearchQuery = (
     }
   }
 
+  // if startItemOnly is true, add the ID fragment for the start item to make it ONLY export the start item (no children)
+  let idsFragment = '';
+  if (startItemOnly) {
+    const id = parsedStartItems[0].toLowerCase().replaceAll('{', '').replaceAll('}', '').replaceAll('-', '');
+    if (id) {
+      idsFragment += AuthoringItemIdFragment.replace('GUID', id);
+    }
+  }
+
+  // If allVersionsOfStartItem is requested without a single start item, do not expand
+  // to all-item versions implicitly.
+  let allVersionFragment = '';
+  if (includeAllVersionsForAllItems || includeAllVersionsForStartItem) {
+    allVersionFragment = AuthoringAllVersionsFragment;
+  }
+
+  // Only apply specific version criteria when single-item mode is valid.
+  let latestVersionFragment = '';
+  if (includeSpecificVersionForStartItem) {
+    latestVersionFragment = AuthoringLatestVersionFragment.replace('[version]', version.trim());
+  }
+
   const fieldsFragment = allFields ? AllFieldsFragment : getFieldsFragment(fields);
 
   const query = AuthoringSearchQueryTemplate.replace('pathsFragment', pathFragment)
     .replace('templatesFragment', templateFragment)
     .replace('fieldsFragment', fieldsFragment)
     .replace('langFragment', langFragment)
+    .replace('idsFragment', idsFragment)
+    .replace('allVersionsFragment', allVersionFragment)
+    .replace('latestVersionFragment', latestVersionFragment)
     .replace('afterFragment', cursor ? 'after: "' + cursor + '"' : '');
 
   console.log(query);

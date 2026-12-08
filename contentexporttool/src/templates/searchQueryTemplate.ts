@@ -56,6 +56,16 @@ export const EdgeItemQueryTemplate = gql`
   }
 `;
 
+export const AuthoringAllVersionsFragment = gql`version
+  versions {
+    version
+    fieldsFragment
+  }`
+;
+
+export const AuthoringLatestVersionFragment = gql`{ field: "_latestversion", value: "[version]", criteriaType: EXACT }`
+;
+
 export const AuthoringSearchQueryTemplate = gql`
   {
     search(
@@ -68,7 +78,15 @@ export const AuthoringSearchQueryTemplate = gql`
             subStatements: {
               criteria: [templatesFragment]
               operator: MUST
-              subStatements: { criteria: [langFragment], operator: MUST }
+              subStatements: {
+                criteria: [langFragment]
+                operator: MUST
+                subStatements: { 
+                  criteria: [idsFragment], 
+                  operator: MUST 
+                  subStatements: { criteria: [latestVersionFragment], operator: MUST }
+                }
+              }
             }
           }
         }
@@ -91,6 +109,7 @@ export const AuthoringSearchQueryTemplate = gql`
           language {
             name
           }
+          allVersionsFragment
           fieldsFragment
         }
       }
@@ -109,6 +128,7 @@ fields(ownFields: true, excludeStandardFields: true) {
 export const AuthoringTemplatesFragment = gql`{ criteriaType: SEARCH, field: "_template", value: "GUID" }`;
 export const AuthoringPathFragment = gql`{ criteriaType: SEARCH, field: "_path", value: "GUID" }`;
 export const AuthoringLangFragment = gql`{ criteriaType: SEARCH, field: "_language", value: "CODE" }`;
+export const AuthoringItemIdFragment = gql`{ criteriaType: SEARCH, field: "_itemid", value: "GUID" }`;
 export const EdgeLangFragment = gql`{ name: "_language",  value: "CODE" },`;
 
 export const SchemaQueryTemplate = gql`

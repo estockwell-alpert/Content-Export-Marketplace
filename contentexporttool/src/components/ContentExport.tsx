@@ -886,7 +886,7 @@ export const ExportTool: FC<ExportToolProps> = ({ appContext, client, siteLangua
                   <button onClick={() => setIncludeAllVersionsStartItem(!includeAllVersionsStartItem)} className="flex-grow">Include All Versions of Start Item</button>
                 </div>
                 <div className="text-muted-foreground text-xs">
-                  By default, the latest version of each item is exported. Check this box to include all versions of the <i>start item</i>.
+                  Check this box to include all versions of the <i>start item</i>. This will make the export ONLY export the Start Item (no children)
                 </div>
 
                 <div className="flex items-center gap-2">
