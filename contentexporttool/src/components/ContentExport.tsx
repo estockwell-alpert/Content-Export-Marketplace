@@ -63,7 +63,8 @@ export const ExportTool: FC<ExportToolProps> = ({ appContext, client, siteLangua
   const dataEl = useRef<HTMLDivElement>(null);
   const [dataOpen, setDataOpen] = useState<boolean>(true);
   const [dataHeight, setDataHeight] = useState<number>(0);
-  const [includeAllVersions, setIncludeAllVersions] = useState<boolean>(false);
+  const [includeAllVersionsStartItem, setIncludeAllVersionsStartItem] = useState<boolean>(false);
+  const [includeAllVersionsAllItems, setIncludeAllVersionsAllItems] = useState<boolean>(false);
 
   const [itemVersions, setItemVersions] = useState<string[]>([]);
   const [selectedVersionIndex, setSelectedVersionIndex] = useState<number>(0);
@@ -198,7 +199,8 @@ export const ExportTool: FC<ExportToolProps> = ({ appContext, client, siteLangua
     !includeTemplateId &&
     !includeParent &&
     !includeLang &&
-    !includeAllVersions && 
+    !includeAllVersionsStartItem && 
+    !includeAllVersionsAllItems &&
     !convertGuids;
 
   const clearStartItem = () => {
@@ -246,7 +248,8 @@ export const ExportTool: FC<ExportToolProps> = ({ appContext, client, siteLangua
     setCreatedDate(false);
     setUpdatedBy(false);
     setConvertGuids(false);
-    setIncludeAllVersions(false);
+    setIncludeAllVersionsStartItem(false);
+    setIncludeAllVersionsAllItems(false);
     setUpdatedDate(false);
     setIncludeLang(false);
     setAvailableFields([]);
@@ -297,7 +300,9 @@ export const ExportTool: FC<ExportToolProps> = ({ appContext, client, siteLangua
       includeTemplate,
       includeLang,
       convertGuids,
-      includeAllVersions,
+      selectedVersion,
+      includeAllVersionsStartItem,
+      includeAllVersionsAllItems,
       allFields,
       includeTemplateId,
       includeParent
@@ -435,7 +440,8 @@ export const ExportTool: FC<ExportToolProps> = ({ appContext, client, siteLangua
       allFieldsCheckbox: allFields,
       inheritors: inheritors,
       convertGuids: convertGuids,
-      includeAllVersions: includeAllVersions
+      includeAllVersionsStartItem: includeAllVersionsStartItem,
+      includeAllVersionsAllItems: includeAllVersionsAllItems,
     };
 
     // check if setting with name already exists
@@ -487,7 +493,8 @@ export const ExportTool: FC<ExportToolProps> = ({ appContext, client, siteLangua
     setUpdatedBy(setting.updatedBy ?? false);
     setUpdatedDate(setting.updatedDate ?? false);
     setConvertGuids(setting.convertGuids ?? false);
-    setIncludeAllVersions(setting.includeAllVersions ?? false);
+    setIncludeAllVersionsStartItem(setting.includeAllVersionsStartItem ?? false);
+    setIncludeAllVersionsAllItems(setting.includeAllVersionsAllItems ?? false);
     setAllFields(setting.allFieldsCheckbox ?? false);
     setInheritors(setting.inheritors ?? false);
   };
@@ -690,7 +697,10 @@ export const ExportTool: FC<ExportToolProps> = ({ appContext, client, siteLangua
               </Stack>
             </div>
           </Card>
-          <Card variant="filled" className="rounded-sm border bg-card p-6 desktop-50">
+
+        <Stack spacing="6" className="desktop-50">
+
+          <Card variant="filled" className="rounded-sm border bg-card p-6">
             <Stack spacing="6">
               <Wrap align="center">
                 <Heading size="md">Data</Heading>
@@ -819,36 +829,6 @@ export const ExportTool: FC<ExportToolProps> = ({ appContext, client, siteLangua
                 </div>
 
                 <div className="flex items-center justify-between mt-4">
-                  <label className="text-sm font-medium">Version</label>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <Select disabled={itemVersions.length === 0} className={selectedVersionIndex === 0 ? "unselected" : ""} value={selectedVersion} onChange={handleSetVersion}>
-                    {itemVersions.length === 0 && <option value="">--</option>}
-                    {itemVersions.map((version, index) => (
-                      <option key={index} value={version}>
-                        {version}
-                      </option>
-                    ))}
-                  </Select>
-                </div>
-                <div className="text-muted-foreground text-xs">
-                  You must select a single item to populate the Versions dropdown. Enter a single item path or ID in the Start Item(s) field
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <Checkbox
-                    id={`checkbox-includeAllVersions`}
-                    isChecked={includeAllVersions}
-                    onChange={(event: ChangeEvent<HTMLInputElement>) => setIncludeAllVersions(event.target.checked === true)}
-                  />
-                  <button onClick={() => setIncludeAllVersions(!includeAllVersions)} className="flex-grow">Include All Versions</button>
-                </div>
-                <div className="text-muted-foreground text-xs">
-                  By default, the latest version of each item is exported. Check this box to include all versions of the items.
-                </div>
-
-                <div className="flex items-center justify-between mt-4">
                   <label className="text-sm font-medium">Options</label>
                 </div>
                 <div className="flex items-center gap-2">
@@ -866,6 +846,81 @@ export const ExportTool: FC<ExportToolProps> = ({ appContext, client, siteLangua
               </Stack>
             </div>
           </Card>
+
+          <Card variant="filled" className="rounded-sm border bg-card p-6">
+            <Stack spacing="6">
+              <Wrap align="center">
+                <Heading size="md">Versioning</Heading>
+                <Button className="mobile" variant="ghost" onClick={() => toggleSection(dataEl, dataOpen, dataHeight, setDataOpen)} >
+                  <Icon><path d={dataOpen ? mdiChevronUp : mdiChevronDown} /></Icon>
+                </Button>
+              </Wrap>
+            </Stack>
+            {/* Start Versioning Section */}
+            <div ref={dataEl} className="toggleSection">
+              <Stack spacing='2'>
+                <div className="flex items-center justify-between mt-4">
+                  <label className="text-sm font-medium">Version</label>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <Select disabled={itemVersions.length === 0 || includeAllVersionsStartItem || includeAllVersionsAllItems} className={selectedVersionIndex === 0 ? "unselected" : ""} value={selectedVersion} onChange={handleSetVersion}>
+                    {itemVersions.length === 0 && <option value="">--</option>}
+                    {itemVersions.map((version, index) => (
+                      <option key={index} value={version}>
+                        {version}
+                      </option>
+                    ))}
+                  </Select>
+                </div>
+                <div className="text-muted-foreground text-xs">
+                  You must select a single item to populate the Versions dropdown. Enter a single item path or ID in the Start Item(s) field
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <Checkbox
+                    id={`checkbox-includeAllVersions`}
+                    isChecked={includeAllVersionsStartItem}
+                    onChange={(event: ChangeEvent<HTMLInputElement>) => setIncludeAllVersionsStartItem(event.target.checked === true)}
+                  />
+                  <button onClick={() => setIncludeAllVersionsStartItem(!includeAllVersionsStartItem)} className="flex-grow">Include All Versions of Start Item</button>
+                </div>
+                <div className="text-muted-foreground text-xs">
+                  By default, the latest version of each item is exported. Check this box to include all versions of the <i>start item</i>.
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <Checkbox
+                    id={`checkbox-includeAllVersionsAllItems`}
+                    isChecked={includeAllVersionsAllItems}
+                    onChange={(event: ChangeEvent<HTMLInputElement>) => setIncludeAllVersionsAllItems(event.target.checked === true)}
+                  />
+                  <button onClick={() => setIncludeAllVersionsAllItems(!includeAllVersionsAllItems)} className="flex-grow">Include All Versions of All Items (CAUTION)</button>
+                </div>
+                <div className="text-muted-foreground text-xs">
+                  Check this box to include all versions of the items of <i>all items</i> in the export. WARNING: This may result in a large export and could impact performance.
+                </div>
+
+                <div className="flex items-center justify-between mt-4">
+                  <label className="text-sm font-medium">Options</label>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Checkbox
+                    id={`checkbox-convertGuids`}
+                    isChecked={convertGuids}
+                    onChange={(event: ChangeEvent<HTMLInputElement>) => setConvertGuids(event.target.checked === true)}
+                  />
+                  <button onClick={() => setConvertGuids(!convertGuids)} className="flex-grow">Export Linked Item Names</button>
+                </div>
+                <div className="text-muted-foreground text-xs">
+                  By default, all fields are exported as raw values. Check this box to export the Name of linked
+                  items instead of Guid ID. Note that this data is informational and NOT valid for Import
+                </div>
+
+              </Stack>
+            </div>
+          </Card>
+          </Stack>
         </Wrap>
 
         <SaveSettingsModal open={isModalOpen} emptySettings={emptySettings} onOpenChange={setIsModalOpen} onSubmit={handleSaveSettings} />

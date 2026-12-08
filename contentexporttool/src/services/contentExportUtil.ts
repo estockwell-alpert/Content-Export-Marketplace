@@ -15,7 +15,9 @@ export const GenerateContentExport = async (
   includeTemplate?: boolean,
   includeLang?: boolean,
   convertGuids?: boolean,
-  includeAllVersions?: boolean,
+  version?: string,
+  includeAllVersionsStartItem?: boolean,
+  includeAllVersionsAllItems?: boolean,
   allFields?: boolean,
   includeTemplateId?: boolean,
   includeParent?: boolean
