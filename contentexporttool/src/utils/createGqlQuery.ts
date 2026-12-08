@@ -195,3 +195,23 @@ export const GetSchemaQuery = (startItems?: string, templates?: string, fields?:
 
   return query;
 };
+
+export const GetVersionQuery = (itemId: string): string => {
+  // Authoring item queries expect canonical GUID format for itemId.
+  let normalizedItemId = itemId.trim();
+  if (/^[0-9a-f]{32}$/i.test(normalizedItemId)) {
+    normalizedItemId = normalizedItemId.replace(
+      /^(.{8})(.{4})(.{4})(.{4})(.{12})$/,
+      '{$1-$2-$3-$4-$5}'
+    );
+  }
+
+  return `query {
+    item(where: { database: "master", itemId: "${normalizedItemId}" }) {
+      versions {
+        id
+        name
+      }
+    }
+  }`;
+};

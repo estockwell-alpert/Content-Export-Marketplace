@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { ItemChildrenQuery } from "@/templates/searchQueryTemplate";
-import { GetSchemaQuery, GetSearchQuery } from "@/utils/createGqlQuery";
+import { GetSchemaQuery, GetSearchQuery, GetVersionQuery } from "@/utils/createGqlQuery";
 import { getGuids, getItemIdFromPath, makeGraphQLQuery, validateGuid, validateMultiGuids } from "@/utils/helpers";
 import { ApplicationContext, ClientSDK } from "@sitecore-marketplace-sdk/client";
 
@@ -15,6 +15,7 @@ export const GenerateContentExport = async (
   includeTemplate?: boolean,
   includeLang?: boolean,
   convertGuids?: boolean,
+  includeAllVersions?: boolean,
   allFields?: boolean,
   includeTemplateId?: boolean,
   includeParent?: boolean
@@ -344,6 +345,29 @@ export const GetLanguages = async (
   return results
     ?.map((result: any) => result.innerItem?.name);
 
+};
+
+// Get all versions for a given item by its path or ID
+export const GetItemVersions = async (
+  appContext: ApplicationContext | null,
+  client: ClientSDK | null,
+  itemPath: string
+): Promise<any> => {
+
+  let itemId = itemPath;
+
+  if (!validateGuid(itemId)) {
+    const guidFromPath = await getItemIdFromPath(client, itemId);
+    if (guidFromPath) {
+      itemId = guidFromPath;
+    }
+  }
+
+  const querystring = GetVersionQuery(itemId);
+  const response = await makeGraphQLQuery(appContext, client, querystring);
+  const versions = response?.data?.data?.item?.versions ?? [];
+
+  return versions;
 };
 
 export const GetItemChildren = async (

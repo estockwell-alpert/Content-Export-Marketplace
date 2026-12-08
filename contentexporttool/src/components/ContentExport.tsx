@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { IContentNode } from "@/models/IContentNode";
 import { ISettings } from "@/models/ISettings";
-import { GenerateContentExport, GetAvailableFields } from "@/services/contentExportUtil";
+import { GenerateContentExport, GetAvailableFields, GetItemVersions } from "@/services/contentExportUtil";
 import { convertStringToGuid, hasWindow } from "@/utils/helpers";
 import { Card, Button, Textarea, Alert, AlertDescription, Checkbox, Heading, CardBody, Stack, Wrap, Select, Icon, AlertIcon, useToast } from "@chakra-ui/react";
 import { ChangeEvent, FC, useCallback, useEffect, useRef, useState } from "react";
@@ -63,6 +63,11 @@ export const ExportTool: FC<ExportToolProps> = ({ appContext, client, siteLangua
   const dataEl = useRef<HTMLDivElement>(null);
   const [dataOpen, setDataOpen] = useState<boolean>(true);
   const [dataHeight, setDataHeight] = useState<number>(0);
+  const [includeAllVersions, setIncludeAllVersions] = useState<boolean>(false);
+
+  const [itemVersions, setItemVersions] = useState<string[]>([]);
+  const [selectedVersionIndex, setSelectedVersionIndex] = useState<number>(0);
+  const [selectedVersion, setSelectedVersion] = useState<string>();
 
   const toast = useToast();
 
@@ -140,6 +145,22 @@ export const ExportTool: FC<ExportToolProps> = ({ appContext, client, siteLangua
     };
   });
 
+  useEffect(() => {
+    // If there is a single start item, get all versions and set to the latest version
+    if (startItem && startItem.indexOf(',') === -1) {
+      // Fetch all versions for the single start item and set to the latest version
+      const fetchVersions = async () => {
+        const response = await GetItemVersions(appContext, client, startItem);
+        if (response && response.length > 0) {
+          setItemVersions(response);
+          setSelectedVersionIndex(0);
+          setSelectedVersion(response[0]);
+        }
+      };
+      fetchVersions();
+    }
+  }, [appContext, client, startItem]);
+
   const toggleSection = (ref: React.RefObject<HTMLDivElement | null>, isOpen: boolean, height: number, setter: React.Dispatch<React.SetStateAction<boolean>>) => {
     if (ref && ref?.current) {
       if (isOpen) {
@@ -167,6 +188,7 @@ export const ExportTool: FC<ExportToolProps> = ({ appContext, client, siteLangua
     !includeTemplateId &&
     !includeParent &&
     !includeLang &&
+    !includeAllVersions && 
     !convertGuids;
 
   const clearStartItem = () => {
@@ -214,6 +236,7 @@ export const ExportTool: FC<ExportToolProps> = ({ appContext, client, siteLangua
     setCreatedDate(false);
     setUpdatedBy(false);
     setConvertGuids(false);
+    setIncludeAllVersions(false);
     setUpdatedDate(false);
     setIncludeLang(false);
     setAvailableFields([]);
@@ -263,6 +286,7 @@ export const ExportTool: FC<ExportToolProps> = ({ appContext, client, siteLangua
       includeTemplate,
       includeLang,
       convertGuids,
+      includeAllVersions,
       allFields,
       includeTemplateId,
       includeParent
@@ -399,7 +423,8 @@ export const ExportTool: FC<ExportToolProps> = ({ appContext, client, siteLangua
       updatedDate: updatedDate,
       allFieldsCheckbox: allFields,
       inheritors: inheritors,
-      convertGuids: convertGuids
+      convertGuids: convertGuids,
+      includeAllVersions: includeAllVersions
     };
 
     // check if setting with name already exists
@@ -415,6 +440,11 @@ export const ExportTool: FC<ExportToolProps> = ({ appContext, client, siteLangua
   const handleSetLanguage = (e: React.ChangeEvent<HTMLSelectElement>) => {
     setSelectedSettingIndex(e.target.selectedIndex);
     setLanguages(e.target.value);
+  }
+
+  const handleSetVersion = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    setSelectedVersionIndex(e.target.selectedIndex);
+    setSelectedVersion(e.target.value);
   }
 
   const handleSelectSettings = (e: React.ChangeEvent<HTMLSelectElement>) => {
@@ -446,6 +476,7 @@ export const ExportTool: FC<ExportToolProps> = ({ appContext, client, siteLangua
     setUpdatedBy(setting.updatedBy ?? false);
     setUpdatedDate(setting.updatedDate ?? false);
     setConvertGuids(setting.convertGuids ?? false);
+    setIncludeAllVersions(setting.includeAllVersions ?? false);
     setAllFields(setting.allFieldsCheckbox ?? false);
     setInheritors(setting.inheritors ?? false);
   };
@@ -774,6 +805,36 @@ export const ExportTool: FC<ExportToolProps> = ({ appContext, client, siteLangua
                     onChange={(event: ChangeEvent<HTMLInputElement>) => setUpdatedBy(event.target.checked === true)}
                   />
                   <button onClick={() => setUpdatedBy(!updatedBy)} className="flex-grow">Updated By</button>
+                </div>
+
+                <div className="flex items-center justify-between mt-4">
+                  <label className="text-sm font-medium">Versions</label>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <Select className={selectedVersionIndex === 0 ? "unselected" : ""} value={selectedVersion} onChange={handleSetVersion}>
+                    <option value="" key="0">--</option>
+                    {itemVersions.sort().map((version, index) => (
+                      <option key={index} value={version}>
+                        {version}
+                      </option>
+                    ))}
+                  </Select>
+                </div>
+                <div className="text-muted-foreground text-xs">
+                  You must select a single item to populate the Versions dropdown. Enter a single item path or ID in the Start Item(s) field
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <Checkbox
+                    id={`checkbox-includeAllVersions`}
+                    isChecked={includeAllVersions}
+                    onChange={(event: ChangeEvent<HTMLInputElement>) => setIncludeAllVersions(event.target.checked === true)}
+                  />
+                  <button onClick={() => setIncludeAllVersions(!includeAllVersions)} className="flex-grow">Include All Versions</button>
+                </div>
+                <div className="text-muted-foreground text-xs">
+                  By default, the latest version of each item is exported. Check this box to include all versions of the items.
                 </div>
 
                 <div className="flex items-center justify-between mt-4">
