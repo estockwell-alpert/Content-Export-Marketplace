@@ -209,7 +209,7 @@ export const GetVersionQuery = (itemId: string): string => {
   return `query {
     item(where: { database: "master", itemId: "${normalizedItemId}" }) {
       versions {
-        id
+        itemId
         name
       }
     }

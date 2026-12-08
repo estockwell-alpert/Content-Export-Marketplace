@@ -367,7 +367,11 @@ export const GetItemVersions = async (
   const response = await makeGraphQLQuery(appContext, client, querystring);
   const versions = response?.data?.data?.item?.versions ?? [];
 
-  return versions;
+  // UI expects a string[] for the versions dropdown.
+  return versions
+    .map((version: any) => version?.name ?? version?.itemId)
+    .filter((version: string | undefined): version is string => !!version)
+    .map((version: any, index: number) => (index + 1).toString()).reverse()
 };
 
 export const GetItemChildren = async (

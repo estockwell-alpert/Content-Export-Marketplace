@@ -155,11 +155,21 @@ export const ExportTool: FC<ExportToolProps> = ({ appContext, client, siteLangua
           setItemVersions(response);
           setSelectedVersionIndex(0);
           setSelectedVersion(response[0]);
+        }else {
+          clearItemVersionDropdown();
         }
       };
       fetchVersions();
+    }else {
+      clearItemVersionDropdown();
     }
   }, [appContext, client, startItem]);
+
+  const clearItemVersionDropdown = () => {
+    setItemVersions([]);
+    setSelectedVersionIndex(-1);
+    setSelectedVersion('');
+  };
 
   const toggleSection = (ref: React.RefObject<HTMLDivElement | null>, isOpen: boolean, height: number, setter: React.Dispatch<React.SetStateAction<boolean>>) => {
     if (ref && ref?.current) {
@@ -256,6 +266,7 @@ export const ExportTool: FC<ExportToolProps> = ({ appContext, client, siteLangua
     // dropdowns
     setSelectedSettingIndex(0);
     setSelectedSettings('');
+    clearItemVersionDropdown();
   };
 
   const runExport = async () => {
@@ -808,13 +819,13 @@ export const ExportTool: FC<ExportToolProps> = ({ appContext, client, siteLangua
                 </div>
 
                 <div className="flex items-center justify-between mt-4">
-                  <label className="text-sm font-medium">Versions</label>
+                  <label className="text-sm font-medium">Version</label>
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <Select className={selectedVersionIndex === 0 ? "unselected" : ""} value={selectedVersion} onChange={handleSetVersion}>
-                    <option value="" key="0">--</option>
-                    {itemVersions.sort().map((version, index) => (
+                  <Select disabled={itemVersions.length === 0} className={selectedVersionIndex === 0 ? "unselected" : ""} value={selectedVersion} onChange={handleSetVersion}>
+                    {itemVersions.length === 0 && <option value="">--</option>}
+                    {itemVersions.map((version, index) => (
                       <option key={index} value={version}>
                         {version}
                       </option>
