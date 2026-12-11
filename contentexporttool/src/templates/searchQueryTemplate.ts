@@ -63,32 +63,16 @@ export const AuthoringAllVersionsFragment = gql`version
   }`
 ;
 
-export const AuthoringLatestVersionFragment = gql`{ field: "_latestversion", value: "[version]", criteriaType: EXACT }`
-;
+// Search criterion for the Authoring API. Each criterion needs its own operator:
+// without one it defaults to SHOULD (OR), whatever the parent statement's operator is.
+export const AuthoringCriterionFragment = gql`{ criteriaType: SEARCH, operator: OPERATOR, field: "FIELD", value: "VALUE" }`;
 
 export const AuthoringSearchQueryTemplate = gql`
   {
     search(
       query: {
         searchStatement: {
-          operator: MUST
-          subStatements: {
-            criteria: [pathsFragment]
-            operator: MUST
-            subStatements: {
-              criteria: [templatesFragment]
-              operator: MUST
-              subStatements: {
-                criteria: [langFragment]
-                operator: MUST
-                subStatements: { 
-                  criteria: [idsFragment], 
-                  operator: MUST 
-                  subStatements: { criteria: [latestVersionFragment], operator: MUST }
-                }
-              }
-            }
-          }
+          searchStatementFragment
         }
         paging: { pageSize: 1000 }
       }
@@ -127,8 +111,10 @@ fields(ownFields: true, excludeStandardFields: true) {
 
 export const AuthoringTemplatesFragment = gql`{ criteriaType: SEARCH, field: "_template", value: "GUID" }`;
 export const AuthoringPathFragment = gql`{ criteriaType: SEARCH, field: "_path", value: "GUID" }`;
-export const AuthoringLangFragment = gql`{ criteriaType: SEARCH, field: "_language", value: "CODE" }`;
-export const AuthoringItemIdFragment = gql`{ criteriaType: SEARCH, field: "_itemid", value: "GUID" }`;
+// Kept for compatibility; GetSearchQuery now builds its criteria with AuthoringCriterionFragment.
+export const AuthoringLangFragment = gql`{ criteriaType: SEARCH, operator: MUST, field: "_language", value: "CODE" }`;
+export const AuthoringItemIdFragment = gql`{ criteriaType: SEARCH, operator: MUST, field: "_group", value: "GUID" }`;
+export const AuthoringLatestVersionFragment = gql`{ criteriaType: SEARCH, operator: MUST, field: "_version", value: "[version]" }`;
 export const EdgeLangFragment = gql`{ name: "_language",  value: "CODE" },`;
 
 export const SchemaQueryTemplate = gql`

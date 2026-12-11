@@ -865,7 +865,7 @@ export const ExportTool: FC<ExportToolProps> = ({ appContext, client, siteLangua
 
                 <div className="flex items-center gap-2">
                   <Select disabled={itemVersions.length === 0 || includeAllVersionsStartItem || includeAllVersionsAllItems} className={selectedVersionIndex === 0 ? "unselected" : ""} value={selectedVersion} onChange={handleSetVersion}>
-                    {itemVersions.length === 0 && <option value="">--</option>}
+                    <option value="">--</option>
                     {itemVersions.map((version, index) => (
                       <option key={index} value={version}>
                         {version}

@@ -94,9 +94,14 @@ export const GenerateContentExport = async (
   const csvData: string[] = [];
 
   // first row of CSV
+  const allVersions = includeAllVersionsAllItems || includeAllVersionsStartItem;
+  const versioned: boolean = (allVersions || (version && version !== '')) === true;
 
   const fieldNames = fields?.split(',') ?? [];
   let headerRow = 'Item Path,Name,ID,';
+  if (versioned) {
+    headerRow += 'Version,';
+  }
   if (includeTemplate) {
     headerRow += 'Template Name,';
   }
@@ -145,11 +150,11 @@ export const GenerateContentExport = async (
   csvData.push(headerRow);
 
   for (let i = 0; i < results.length; i++) {
+
     let result = results[i];
-
     result = result.innerItem;
-
     if (!result) continue;
+
     if (typeof result === 'string' && result.indexOf('GqlApiError:Error') > -1) {
       alert('Something went wrong. Check the console for errors');
       if (loadingModal) {
@@ -158,55 +163,8 @@ export const GenerateContentExport = async (
       return;
     }
 
-    let resultRow = '';
-
-    resultRow = result.path + ',' + result.name + ',' + result.itemId + ',';
-
-    if (includeTemplate) {
-      resultRow += result.template?.name + ',';
-    }
-    if (includeTemplateId) {
-      resultRow += result.template?.templateId + ',';
-    }
-    if (includeParent) {
-      resultRow += result.parent?.itemId + ',';
-    }
-    if (includeLang) {
-      resultRow += result.language?.name + ',';
-    }
-
-    if (allFields) {
-      const resultFields = result?.fields?.nodes;
-      // iterate through all fields
-      for (let f = 0; f < fieldNames.length; f++) {
-        const fieldName = fieldNames[f];
-        let rawValue = "";
-        if (resultFields?.some((obj: any) => obj?.name === fieldName)) {
-          const field = resultFields.filter(function (obj: any) { return obj.name === fieldName; })[0];
-          rawValue = field?.value;
-        } else {
-          rawValue = "n/a";
-        }
-
-        const fieldValue = await ProcessFieldValue(rawValue, convertGuids ?? false, result, allFields ?? false, appContext, client);
-        resultRow += (fieldValue ?? 'n/a') + ',';
-      }
-    } else if (fieldNames) {
-      for (let j = 0; j < fieldNames.length; j++) {
-        const field = fieldNames[j].trim().replaceAll(' ', '').replaceAll('__', '');
-
-        if (fieldNames[j].trim() === '') {
-          continue;
-        }
-
-        const rawValue = result[field]?.value ?? 'n/a';
-        const fieldValue = await ProcessFieldValue(rawValue, convertGuids ?? false, result, allFields ?? false, appContext, client);
-
-        resultRow += (fieldValue ?? 'n/a') + ',';
-      }
-    }
-
-    csvData.push(resultRow);
+    await generateResultRow(result, includeTemplate, includeTemplateId, includeParent, includeLang, allFields, fieldNames, convertGuids, versioned, (allVersions ? '0' : version), appContext, client, csvData);
+    
   }
 
   let csvString = '';
@@ -258,6 +216,96 @@ export const GenerateContentExport = async (
 
   return { success: true }
 };
+
+export const generateResultRow = async (
+  result: any, 
+  includeTemplate: boolean | undefined, 
+  includeTemplateId: boolean | undefined, 
+  includeParent: boolean | undefined, 
+  includeLang: boolean | undefined, 
+  allFields: boolean | undefined,
+  fieldNames: string[],
+  convertGuids: boolean | undefined,
+  versioned: boolean | undefined,
+  version: string | undefined,
+  appContext: any,
+  client: any,
+  csvData: string[]
+) => {
+  
+  const versions = result?.version ?? 1;
+  const specificVersion = parseInt(version ?? '0', 10);
+
+  for (let v = 0; v < versions; v++) {
+    let resultRow = '';
+    resultRow = result.path + ',' + result.name + ',' + result.itemId + ',';
+
+    if (versioned) {
+      const itemVersion = result.versions[v];
+      if (specificVersion > 0 && itemVersion?.version !== specificVersion) {
+        continue;
+      }
+      resultRow += itemVersion?.version + ',';
+    }
+    if (includeTemplate) {
+      resultRow += result.template?.name + ',';
+    }
+    if (includeTemplateId) {
+      resultRow += result.template?.templateId + ',';
+    }
+    if (includeParent) {
+      resultRow += result.parent?.itemId + ',';
+    }
+    if (includeLang) {
+      resultRow += result.language?.name + ',';
+    }
+
+    if (allFields) {
+      let resultFields = result?.fields?.nodes;
+
+      if (versions > 1) {
+        resultFields = result.versions[v]?.fields?.nodes ?? [];
+      }
+
+      // iterate through all fields
+      for (let f = 0; f < fieldNames.length; f++) {
+        const fieldName = fieldNames[f];
+        let rawValue = "";
+        if (resultFields?.some((obj: any) => obj?.name === fieldName)) {
+          const field = resultFields.filter(function (obj: any) { return obj.name === fieldName; })[0];
+          rawValue = field?.value;
+        } else {
+          rawValue = "n/a";
+        }
+
+        const fieldValue = await ProcessFieldValue(rawValue, convertGuids ?? false, result, allFields ?? false, appContext, client);
+        resultRow += (fieldValue ?? 'n/a') + ',';
+      }
+    } else if (fieldNames) {
+
+      // if all versions, we need to check within the versions; otherwise, get base level data
+      for (let j = 0; j < fieldNames.length; j++) {
+        const field = fieldNames[j].trim().replaceAll(' ', '').replaceAll('__', '');
+
+        if (fieldNames[j].trim() === '') {
+          continue;
+        }
+
+        let rawValue = result[field]?.value ?? 'n/a';
+        // get versions specific value if applicable
+        if (versions > 1) {
+          rawValue = (result.versions[v])[field]?.value ?? 'n/a';
+        }
+
+        const fieldValue = await ProcessFieldValue(rawValue, convertGuids ?? false, result, allFields ?? false, appContext, client);
+
+        resultRow += (fieldValue ?? 'n/a') + ',';
+      }
+    }
+    
+    csvData.push(resultRow);
+  }
+}
 
 export const Flash = (i: number, elem: HTMLElement) => {
   elem.classList.remove("hidden");
