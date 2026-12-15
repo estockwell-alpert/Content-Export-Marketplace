@@ -15,6 +15,7 @@ export interface ISettings {
   updatedDate?: boolean;
   updatedBy?: boolean;
   convertGuids?: boolean;
+  noDescendants?: boolean;
   includeAllVersionsStartItem?: boolean;
   includeAllVersionsAllItems?: boolean;
   allFieldsCheckbox?: boolean;

@@ -15,6 +15,7 @@ export const GenerateContentExport = async (
   includeTemplate?: boolean,
   includeLang?: boolean,
   convertGuids?: boolean,
+  noDescendants?: boolean,
   version?: string,
   includeAllVersionsStartItem?: boolean,
   includeAllVersionsAllItems?: boolean,
@@ -77,7 +78,7 @@ export const GenerateContentExport = async (
   }
 
   // generate query
-  const querystring = GetSearchQuery(startItems?.join(","), splitTemplates?.join(","), fields, languages, cursor, allFields, version, includeAllVersionsStartItem, includeAllVersionsAllItems);
+  const querystring = GetSearchQuery(startItems?.join(","), splitTemplates?.join(","), fields, languages, cursor, allFields, version, includeAllVersionsStartItem, includeAllVersionsAllItems, noDescendants);
 
   // make GQL request
   const response = await makeGraphQLQuery(appContext, client, querystring);

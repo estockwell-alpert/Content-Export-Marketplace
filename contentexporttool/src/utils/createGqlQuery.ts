@@ -57,13 +57,14 @@ export const GetSearchQuery = (
   version?: string,
   allVersionsOfStartItem?: boolean,
   allVersionsOfAllItems?: boolean,
+  noDescendants?: boolean,
 ): string => {
   const parsedStartItems = splitList(startItems).map(normalizeGuid);
 
   const hasSingleStartItem = parsedStartItems.length === 1;
   const hasSpecificVersion = version !== undefined && version.trim() !== '';
   const wantsStartItemVersionMode = allVersionsOfStartItem || hasSpecificVersion;
-  const startItemOnly = wantsStartItemVersionMode && hasSingleStartItem && !allVersionsOfAllItems;
+  const startItemOnly = noDescendants || (wantsStartItemVersionMode && hasSingleStartItem && !allVersionsOfAllItems);
   const includeAllVersionsForAllItems = allVersionsOfAllItems === true;
   const includeAllVersionsForStartItem = allVersionsOfStartItem === true && startItemOnly;
   const includeSpecificVersionForStartItem = hasSpecificVersion && startItemOnly && !includeAllVersionsForStartItem && !includeAllVersionsForAllItems;

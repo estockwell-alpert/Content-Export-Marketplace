@@ -65,6 +65,7 @@ export const ExportTool: FC<ExportToolProps> = ({ appContext, client, siteLangua
   const [dataHeight, setDataHeight] = useState<number>(0);
   const [includeAllVersionsStartItem, setIncludeAllVersionsStartItem] = useState<boolean>(false);
   const [includeAllVersionsAllItems, setIncludeAllVersionsAllItems] = useState<boolean>(false);
+  const [noDescendants, setNoDescendants] = useState<boolean>(false);
 
   const [itemVersions, setItemVersions] = useState<string[]>([]);
   const [selectedVersionIndex, setSelectedVersionIndex] = useState<number>(0);
@@ -154,8 +155,8 @@ export const ExportTool: FC<ExportToolProps> = ({ appContext, client, siteLangua
         const response = await GetItemVersions(appContext, client, startItem);
         if (response && response.length > 0) {
           setItemVersions(response);
-          setSelectedVersionIndex(0);
-          setSelectedVersion(response[0]);
+          setSelectedVersionIndex(-1);
+          setSelectedVersion('');
         }else {
           clearItemVersionDropdown();
         }
@@ -201,6 +202,7 @@ export const ExportTool: FC<ExportToolProps> = ({ appContext, client, siteLangua
     !includeLang &&
     !includeAllVersionsStartItem && 
     !includeAllVersionsAllItems &&
+    !noDescendants &&
     !convertGuids;
 
   const clearStartItem = () => {
@@ -261,6 +263,7 @@ export const ExportTool: FC<ExportToolProps> = ({ appContext, client, siteLangua
     setAvailableFields([]);
     setInheritors(false);
     setAllFields(false);
+    setNoDescendants(false);
 
     // browse modals
     setCurrentSelections([]);
@@ -300,6 +303,7 @@ export const ExportTool: FC<ExportToolProps> = ({ appContext, client, siteLangua
       includeTemplate,
       includeLang,
       convertGuids,
+      noDescendants,
       selectedVersion,
       includeAllVersionsStartItem,
       includeAllVersionsAllItems,
@@ -440,6 +444,7 @@ export const ExportTool: FC<ExportToolProps> = ({ appContext, client, siteLangua
       allFieldsCheckbox: allFields,
       inheritors: inheritors,
       convertGuids: convertGuids,
+      noDescendants: noDescendants,
       includeAllVersionsStartItem: includeAllVersionsStartItem,
       includeAllVersionsAllItems: includeAllVersionsAllItems,
     };
@@ -492,6 +497,7 @@ export const ExportTool: FC<ExportToolProps> = ({ appContext, client, siteLangua
     setCreatedDate(setting.createdDate ?? false);
     setUpdatedBy(setting.updatedBy ?? false);
     setUpdatedDate(setting.updatedDate ?? false);
+    setNoDescendants(setting.noDescendants ?? false);
     setConvertGuids(setting.convertGuids ?? false);
     setIncludeAllVersionsStartItem(setting.includeAllVersionsStartItem ?? false);
     setIncludeAllVersionsAllItems(setting.includeAllVersionsAllItems ?? false);
@@ -631,6 +637,18 @@ export const ExportTool: FC<ExportToolProps> = ({ appContext, client, siteLangua
                   <div className="text-muted-foreground text-xs">
                     Enter GUIDs or Paths of starting nodes separated by commas. Only content beneath these nodes will be
                     exported.
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <Checkbox
+                      id={`checkbox-convertGuids`}
+                      isChecked={noDescendants}
+                      onChange={(event: ChangeEvent<HTMLInputElement>) => setNoDescendants(event.target.checked === true)}
+                    />
+                    <button onClick={() => setNoDescendants(!noDescendants)} className="flex-grow">No Descendants (only export Start Items)</button>
+                  </div>
+                  <div className="text-muted-foreground text-xs">
+                    By default, the export will include all descendants of the selected items (with applied filters). Check this box to only export the selected items without their descendants.
                   </div>
                 </Stack>
 
@@ -886,7 +904,7 @@ export const ExportTool: FC<ExportToolProps> = ({ appContext, client, siteLangua
                   <button onClick={() => setIncludeAllVersionsStartItem(!includeAllVersionsStartItem)} className="flex-grow">Include All Versions of Start Item</button>
                 </div>
                 <div className="text-muted-foreground text-xs">
-                  Check this box to include all versions of the <i>start item</i>. This will make the export ONLY export the Start Item (no children)
+                  Check this box to include all versions of the <i>start item</i>. This will make the export ONLY export the Start Item, same as the No Descendants option.
                 </div>
 
                 <div className="flex items-center gap-2">
