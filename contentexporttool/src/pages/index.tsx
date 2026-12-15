@@ -8,6 +8,7 @@ import { TabsContent, TabsList, TabsTrigger, Tabs } from "@/ui/tabs";
 import { ImportTool } from "@/components/ContentImport";
 import { GetLanguages } from "@/services/contentExportUtil";
 import { ManageSavedSettings } from "@/components/SavedSettings";
+import { Help } from "@/components/Help";
 
 export default function Home() {
 
@@ -86,6 +87,9 @@ export default function Home() {
                 <TabsTrigger value="savedsettings" className="grow">
                   Manage Saved Settings
                 </TabsTrigger>
+                <TabsTrigger value="help" className="grow">
+                  Help
+                </TabsTrigger>
               </TabsList>
 
               {(client === null || applicationContext === null) && isInitialized &&
@@ -109,6 +113,9 @@ export default function Home() {
                   <ManageSavedSettings />
                 </div>
 
+              </TabsContent>
+              <TabsContent value="help">
+                <Help />
               </TabsContent>
             </Tabs>
 

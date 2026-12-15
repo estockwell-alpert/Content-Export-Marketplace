@@ -923,3 +923,8 @@ input.file-input {
 .align-base {
   align-items: baseline;
 }
+
+.info a {
+  color: var(--colors-primary-500);
+  text-decoration: underline;
+}
