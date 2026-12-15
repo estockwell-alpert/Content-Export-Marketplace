@@ -58,6 +58,7 @@ export const GetSearchQuery = (
   allVersionsOfStartItem?: boolean,
   allVersionsOfAllItems?: boolean,
   noDescendants?: boolean,
+  page: number = 0,
 ): string => {
   const parsedStartItems = splitList(startItems).map(normalizeGuid);
 
@@ -79,6 +80,8 @@ export const GetSearchQuery = (
     { field: '_language', values: splitList(languages).map(x => x.toLowerCase()) },
   ]);
 
+  const skip = page ? page * 1000 : 0;
+
   const fieldsFragment = allFields ? AllFieldsFragment : getFieldsFragment(fields);
 
   // If allVersionsOfStartItem is requested without a single start item, do not expand
@@ -91,7 +94,8 @@ export const GetSearchQuery = (
   const query = AuthoringSearchQueryTemplate.replace('searchStatementFragment', searchStatement)
     .replace('allVersionsFragment', allVersionFragment)
     .replace('fieldsFragment', fieldsFragment)
-    .replace('afterFragment', cursor ? 'after: "' + cursor + '"' : '');
+    .replace('afterFragment', cursor ? 'after: "' + cursor + '"' : '')
+    .replace('[SKIP]', skip.toString());
 
   console.log(query);
 

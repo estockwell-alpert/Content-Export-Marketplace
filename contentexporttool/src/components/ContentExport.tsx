@@ -641,14 +641,14 @@ export const ExportTool: FC<ExportToolProps> = ({ appContext, client, siteLangua
 
                   <div className="flex items-center gap-2">
                     <Checkbox
-                      id={`checkbox-convertGuids`}
+                      id={`checkbox-noDescendants`}
                       isChecked={noDescendants}
                       onChange={(event: ChangeEvent<HTMLInputElement>) => setNoDescendants(event.target.checked === true)}
                     />
-                    <button onClick={() => setNoDescendants(!noDescendants)} className="flex-grow">No Descendants (only export Start Items)</button>
+                    <button onClick={() => setNoDescendants(!noDescendants)} className="flex-grow">Start Item(s) Only</button>
                   </div>
                   <div className="text-muted-foreground text-xs">
-                    By default, the export will include all descendants of the selected items (with applied filters). Check this box to only export the selected items without their descendants.
+                    By default, the export will include all sub-items of the start items (with applied filters). Check this box to only export the start items without their descendants.
                   </div>
                 </Stack>
 

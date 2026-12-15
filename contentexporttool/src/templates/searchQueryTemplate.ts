@@ -74,7 +74,7 @@ export const AuthoringSearchQueryTemplate = gql`
         searchStatement: {
           searchStatementFragment
         }
-        paging: { pageSize: 1000 }
+        paging: { pageSize: 1000, skip: [SKIP] }
       }
     ) {
       results {
@@ -114,7 +114,6 @@ export const AuthoringPathFragment = gql`{ criteriaType: SEARCH, field: "_path",
 // Kept for compatibility; GetSearchQuery now builds its criteria with AuthoringCriterionFragment.
 export const AuthoringLangFragment = gql`{ criteriaType: SEARCH, operator: MUST, field: "_language", value: "CODE" }`;
 export const AuthoringItemIdFragment = gql`{ criteriaType: SEARCH, operator: MUST, field: "_group", value: "GUID" }`;
-export const AuthoringLatestVersionFragment = gql`{ criteriaType: SEARCH, operator: MUST, field: "_version", value: "[version]" }`;
 export const EdgeLangFragment = gql`{ name: "_language",  value: "CODE" },`;
 
 export const SchemaQueryTemplate = gql`

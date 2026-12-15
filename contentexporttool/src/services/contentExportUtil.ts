@@ -77,19 +77,37 @@ export const GenerateContentExport = async (
     }
   }
 
-  // generate query
-  const querystring = GetSearchQuery(startItems?.join(","), splitTemplates?.join(","), fields, languages, cursor, allFields, version, includeAllVersionsStartItem, includeAllVersionsAllItems, noDescendants);
+  let morePages = true;
+  let page = 0;
+  while (morePages) {
+    // generate query
+    const querystring = GetSearchQuery(startItems?.join(","), splitTemplates?.join(","), fields, languages, cursor, allFields, version, includeAllVersionsStartItem, includeAllVersionsAllItems, noDescendants, page);
 
-  // make GQL request
-  const response = await makeGraphQLQuery(appContext, client, querystring);
+    // make GQL request
+    const response = await makeGraphQLQuery(appContext, client, querystring);
 
-  if (response.error) {
-    return response;
+    if (response.error) {
+      return response;
+    }
+
+    const newResults = response?.data?.data?.search?.results ?? [];
+
+    console.log(newResults);
+    results = results.concat(newResults);
+    
+    // if there's more than 0 results but less than 1000 results, there are no more results to fetch
+    if (newResults.length > 0 && newResults.length < 1000) {
+      morePages = false;
+    } else {
+      page++;
+    }
   }
 
-  results = response.data.data.search.results;
-
-  console.log(results);
+  results.sort((a, b) => {
+    const pathA = a?.innerItem?.path ?? '';
+    const pathB = b?.innerItem?.path ?? '';
+    return pathA.localeCompare(pathB);
+  });
 
   // generate CSV with results
   const csvData: string[] = [];
