@@ -3,7 +3,7 @@ import { IContentNode } from "@/models/IContentNode";
 import { ISettings } from "@/models/ISettings";
 import { GenerateContentExport, GetAvailableFields, GetItemVersions } from "@/services/contentExportUtil";
 import { convertStringToGuid, hasWindow } from "@/utils/helpers";
-import { Card, Button, Textarea, Alert, AlertDescription, Checkbox, Heading, CardBody, Stack, Wrap, Select, Icon, AlertIcon, useToast, Grid, SimpleGrid } from "@chakra-ui/react";
+import { Card, Button, Textarea, Alert, AlertDescription, Checkbox, Heading, CardBody, Stack, Wrap, Select, Icon, AlertIcon, useToast } from "@chakra-ui/react";
 import { ChangeEvent, FC, useCallback, useEffect, useRef, useState } from "react";
 import { Root, createRoot } from "react-dom/client";
 import { ContentBrowseModal } from "./ContentBrowseModal";
@@ -617,22 +617,12 @@ export const ExportTool: FC<ExportToolProps> = ({ appContext, client, siteLangua
       </div>
 
       <div className="space-y-6">
-        {error && <Alert status="error">
-          <AlertIcon />
-          <AlertDescription>Something went wrong: {errorMessage}</AlertDescription>
-        </Alert>}
-        {/* 1 column on mobile; Filters beside Data + Versioning on tablets; 3 columns on wide screens */}
-        <Grid
-          gap="4"
-          alignItems="start"
-          templateColumns={{ base: "1fr", md: "1fr 1fr", xl: "repeat(3, 1fr)" }}
-          templateAreas={{
-            base: `"filters" "data" "versioning"`,
-            md: `"filters data" "filters versioning"`,
-            xl: `"filters data versioning"`,
-          }}
-        >
-          <Card gridArea="filters" variant="filled" className="rounded-sm border bg-card p-6">
+        <Wrap spacing="4" className="items-center grow flex">
+          {error && <Alert status="error">
+            <AlertIcon />
+            <AlertDescription>Something went wrong: {errorMessage}</AlertDescription>
+          </Alert>}
+          <Card variant="filled" className="rounded-sm border bg-card p-6 desktop-50">
             <Stack spacing="6">
               <Wrap align="center">
                 <Heading size="md">Filters</Heading >
@@ -752,7 +742,9 @@ export const ExportTool: FC<ExportToolProps> = ({ appContext, client, siteLangua
             </div>
           </Card>
 
-          <Card gridArea="data" variant="filled" className="rounded-sm border bg-card p-6">
+        <Stack spacing="6" className="desktop-50">
+
+          <Card variant="filled" className="rounded-sm border bg-card p-6">
             <Stack spacing="6">
               <Wrap align="center">
                 <Heading size="md">Data</Heading>
@@ -808,79 +800,82 @@ export const ExportTool: FC<ExportToolProps> = ({ appContext, client, siteLangua
                 <div className="flex items-center justify-between mt-4">
                   <label className="text-sm font-medium">Standard Fields & Data</label>
                 </div>
-                <SimpleGrid columns={2} spacingX="4" spacingY="2">
-                  <div className="flex items-center gap-2">
-                    <Checkbox
-                      id={`checkbox-template`}
-                      isChecked={includeTemplate}
-                      onChange={(event: ChangeEvent<HTMLInputElement>) => setIncludeTemplate(event.target.checked === true)}
-                    />
-                    <button onClick={() => setIncludeTemplate(!includeTemplate)} className="flex-grow">Template Name</button>
-                  </div>
+                <div className="flex gap-6">
+                  <div className="flex flex-col gap-2">
+                    <div className="flex items-center gap-2">
+                      <Checkbox
+                        id={`checkbox-template`}
+                        isChecked={includeTemplate}
+                        onChange={(event: ChangeEvent<HTMLInputElement>) => setIncludeTemplate(event.target.checked === true)}
+                      />
+                      <button onClick={() => setIncludeTemplate(!includeTemplate)} className="flex-grow">Template Name</button>
+                    </div>
 
-                  <div className="flex items-center gap-2">
-                    <Checkbox
-                      id={`checkbox-template`}
-                      isChecked={includeTemplateId}
-                      onChange={(event: ChangeEvent<HTMLInputElement>) => setIncludeTemplateId(event.target.checked === true)}
-                    />
-                    <button onClick={() => setIncludeTemplate(!includeTemplate)} className="flex-grow">Template ID</button>
-                  </div>
+                    <div className="flex items-center gap-2">
+                      <Checkbox
+                        id={`checkbox-template`}
+                        isChecked={includeTemplateId}
+                        onChange={(event: ChangeEvent<HTMLInputElement>) => setIncludeTemplateId(event.target.checked === true)}
+                      />
+                      <button onClick={() => setIncludeTemplate(!includeTemplate)} className="flex-grow">Template ID</button>
+                    </div>
 
-                  <div className="flex items-center gap-2">
-                    <Checkbox
-                      id={`checkbox-template`}
-                      isChecked={includeParent}
-                      onChange={(event: ChangeEvent<HTMLInputElement>) => setIncludeParent(event.target.checked === true)}
-                    />
-                    <button onClick={() => setIncludeTemplate(!includeTemplate)} className="flex-grow">Parent ID</button>
-                  </div>
+                    <div className="flex items-center gap-2">
+                      <Checkbox
+                        id={`checkbox-template`}
+                        isChecked={includeParent}
+                        onChange={(event: ChangeEvent<HTMLInputElement>) => setIncludeParent(event.target.checked === true)}
+                      />
+                      <button onClick={() => setIncludeTemplate(!includeTemplate)} className="flex-grow">Parent ID</button>
+                    </div>
 
-                  <div className="flex items-center gap-2">
-                    <Checkbox
-                      id={`checkbox-lang`}
-                      isChecked={includeLang}
-                      onChange={(event: ChangeEvent<HTMLInputElement>) => setIncludeLang(event.target.checked === true)}
-                    />
-                    <button onClick={() => setIncludeLang(!includeLang)} className="flex-grow">Language</button>
+                    <div className="flex items-center gap-2">
+                      <Checkbox
+                        id={`checkbox-lang`}
+                        isChecked={includeLang}
+                        onChange={(event: ChangeEvent<HTMLInputElement>) => setIncludeLang(event.target.checked === true)}
+                      />
+                      <button onClick={() => setIncludeLang(!includeLang)} className="flex-grow">Language</button>
+                    </div>
                   </div>
+                  <div className="flex flex-col gap-2">
+                    <div className="flex items-center gap-2">
+                      <Checkbox
+                        id={`checkbox-created`}
+                        isChecked={createdDate}
+                        onChange={(event: ChangeEvent<HTMLInputElement>) => setCreatedDate(event.target.checked === true)}
+                      />
+                      <button onClick={() => setCreatedDate(!createdDate)} className="flex-grow">Created Date</button>
+                    </div>
 
-                  <div className="flex items-center gap-2">
-                    <Checkbox
-                      id={`checkbox-created`}
-                      isChecked={createdDate}
-                      onChange={(event: ChangeEvent<HTMLInputElement>) => setCreatedDate(event.target.checked === true)}
-                    />
-                    <button onClick={() => setCreatedDate(!createdDate)} className="flex-grow">Created Date</button>
-                  </div>
+                    <div className="flex items-center gap-2">
+                      <Checkbox
+                        id={`checkbox-createdBy`}
+                        isChecked={createdBy}
+                        onChange={(event: ChangeEvent<HTMLInputElement>) => setCreatedBy(event.target.checked === true)}
+                      />
+                      <button onClick={() => setCreatedBy(!createdBy)} className="flex-grow">Created By</button>
+                    </div>
 
-                  <div className="flex items-center gap-2">
-                    <Checkbox
-                      id={`checkbox-createdBy`}
-                      isChecked={createdBy}
-                      onChange={(event: ChangeEvent<HTMLInputElement>) => setCreatedBy(event.target.checked === true)}
-                    />
-                    <button onClick={() => setCreatedBy(!createdBy)} className="flex-grow">Created By</button>
-                  </div>
+                    <div className="flex items-center gap-2">
+                      <Checkbox
+                        id={`checkbox-updatedDate`}
+                        isChecked={updatedDate}
+                        onChange={(event: ChangeEvent<HTMLInputElement>) => setUpdatedDate(event.target.checked === true)}
+                      />
+                      <button onClick={() => setUpdatedDate(!updatedDate)} className="flex-grow">Updated Date</button>
+                    </div>
 
-                  <div className="flex items-center gap-2">
-                    <Checkbox
-                      id={`checkbox-updatedDate`}
-                      isChecked={updatedDate}
-                      onChange={(event: ChangeEvent<HTMLInputElement>) => setUpdatedDate(event.target.checked === true)}
-                    />
-                    <button onClick={() => setUpdatedDate(!updatedDate)} className="flex-grow">Updated Date</button>
+                    <div className="flex items-center gap-2">
+                      <Checkbox
+                        id={`checkbox-updatedBy`}
+                        isChecked={updatedBy}
+                        onChange={(event: ChangeEvent<HTMLInputElement>) => setUpdatedBy(event.target.checked === true)}
+                      />
+                      <button onClick={() => setUpdatedBy(!updatedBy)} className="flex-grow">Updated By</button>
+                    </div>
                   </div>
-
-                  <div className="flex items-center gap-2">
-                    <Checkbox
-                      id={`checkbox-updatedBy`}
-                      isChecked={updatedBy}
-                      onChange={(event: ChangeEvent<HTMLInputElement>) => setUpdatedBy(event.target.checked === true)}
-                    />
-                    <button onClick={() => setUpdatedBy(!updatedBy)} className="flex-grow">Updated By</button>
-                  </div>
-                </SimpleGrid>
+                </div>
 
                 <div className="flex items-center justify-between mt-4">
                   <label className="text-sm font-medium">Options</label>
@@ -901,7 +896,7 @@ export const ExportTool: FC<ExportToolProps> = ({ appContext, client, siteLangua
             </div>
           </Card>
 
-          <Card gridArea="versioning" variant="filled" className="rounded-sm border bg-card p-6">
+          <Card variant="filled" className="rounded-sm border bg-card p-6">
             <Stack spacing="6">
               <Wrap align="center">
                 <Heading size="md">Versioning</Heading>
@@ -974,7 +969,8 @@ export const ExportTool: FC<ExportToolProps> = ({ appContext, client, siteLangua
               </Stack>
             </div>
           </Card>
-        </Grid>
+          </Stack>
+        </Wrap>
 
         <SaveSettingsModal open={isModalOpen} emptySettings={emptySettings} onOpenChange={setIsModalOpen} onSubmit={handleSaveSettings} />
 
