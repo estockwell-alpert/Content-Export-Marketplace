@@ -70,6 +70,8 @@ export const ExportTool: FC<ExportToolProps> = ({ appContext, client, siteLangua
   const [itemVersions, setItemVersions] = useState<string[]>([]);
   const [selectedVersionIndex, setSelectedVersionIndex] = useState<number>(0);
   const [selectedVersion, setSelectedVersion] = useState<string>();
+  // Version from a saved setting, applied once the start item's versions have loaded
+  const pendingVersionRef = useRef<string | null>(null);
 
   const toast = useToast();
 
@@ -148,26 +150,36 @@ export const ExportTool: FC<ExportToolProps> = ({ appContext, client, siteLangua
   });
 
   useEffect(() => {
-    // If there is a single start item, get all versions and set to the latest version
+    let cancelled = false;
+    // If there is a single start item, get all versions for the Version dropdown
     if (startItem && startItem.indexOf(',') === -1) {
-      // Fetch all versions for the single start item and set to the latest version
       const fetchVersions = async () => {
         const response = await GetItemVersions(appContext, client, startItem);
+        // A newer start item was entered while this request was running
+        if (cancelled) return;
+
+        const pendingVersion = pendingVersionRef.current;
+        pendingVersionRef.current = null;
+
         if (response && response.length > 0) {
           setItemVersions(response);
-          setSelectedVersionIndex(-1);
-          setSelectedVersion('');
-        }else {
+          // Restore the version from a loaded saved setting, if that version still exists
+          const index = pendingVersion ? response.findIndex((v) => String(v) === pendingVersion) : -1;
+          setSelectedVersionIndex(index >= 0 ? index + 1 : -1);
+          setSelectedVersion(index >= 0 ? pendingVersion! : '');
+        } else {
           clearItemVersionDropdown();
         }
       };
       fetchVersions();
-    }else {
+    } else {
       clearItemVersionDropdown();
     }
+    return () => { cancelled = true; };
   }, [appContext, client, startItem]);
 
   const clearItemVersionDropdown = () => {
+    pendingVersionRef.current = null;
     setItemVersions([]);
     setSelectedVersionIndex(-1);
     setSelectedVersion('');
@@ -200,6 +212,7 @@ export const ExportTool: FC<ExportToolProps> = ({ appContext, client, siteLangua
     !includeTemplateId &&
     !includeParent &&
     !includeLang &&
+    !selectedVersion &&
     !includeAllVersionsStartItem && 
     !includeAllVersionsAllItems &&
     !noDescendants &&
@@ -250,6 +263,7 @@ export const ExportTool: FC<ExportToolProps> = ({ appContext, client, siteLangua
     setCreatedDate(false);
     setUpdatedBy(false);
     setConvertGuids(false);
+    setSelectedVersion('');
     setIncludeAllVersionsStartItem(false);
     setIncludeAllVersionsAllItems(false);
     setUpdatedDate(false);
@@ -447,6 +461,7 @@ export const ExportTool: FC<ExportToolProps> = ({ appContext, client, siteLangua
       noDescendants: noDescendants,
       includeAllVersionsStartItem: includeAllVersionsStartItem,
       includeAllVersionsAllItems: includeAllVersionsAllItems,
+      selectedVersion: selectedVersion,
     };
 
     // check if setting with name already exists
@@ -488,6 +503,17 @@ export const ExportTool: FC<ExportToolProps> = ({ appContext, client, siteLangua
     setStartItem(setting.startItem ?? '');
     setTemplates(setting.templates ?? '');
     setFields(setting.fields);
+    const savedVersion = setting.selectedVersion ?? '';
+    if ((setting.startItem ?? '') === startItem) {
+      // Start item is unchanged, so the versions effect won't re-run: set the version directly
+      pendingVersionRef.current = null;
+      const index = itemVersions.findIndex((v) => String(v) === savedVersion);
+      setSelectedVersionIndex(index >= 0 ? index + 1 : -1);
+      setSelectedVersion(index >= 0 ? savedVersion : '');
+    } else {
+      // The versions effect will apply this once the new start item's versions load
+      pendingVersionRef.current = savedVersion;
+    }
     setLanguages(setting.languages);
     setIncludeLang(setting.includeLang ?? false);
     setIncludeTemplate(setting.includeTemplate ?? false);
@@ -882,7 +908,7 @@ export const ExportTool: FC<ExportToolProps> = ({ appContext, client, siteLangua
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <Select disabled={itemVersions.length === 0 || includeAllVersionsStartItem || includeAllVersionsAllItems} className={selectedVersionIndex === 0 ? "unselected" : ""} value={selectedVersion} onChange={handleSetVersion}>
+                  <Select disabled={itemVersions.length === 0 || includeAllVersionsStartItem || includeAllVersionsAllItems} className={selectedVersionIndex === 0 ? "unselected" : ""} value={selectedVersion ?? ''} onChange={handleSetVersion}>
                     <option value="">--</option>
                     {itemVersions.map((version, index) => (
                       <option key={index} value={version}>
