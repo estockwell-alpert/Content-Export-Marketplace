@@ -164,7 +164,7 @@ export const ExportTool: FC<ExportToolProps> = ({ appContext, client, siteLangua
         if (response && response.length > 0) {
           setItemVersions(response);
           // Restore the version from a loaded saved setting, if that version still exists
-          const index = pendingVersion ? response.findIndex((v) => String(v) === pendingVersion) : -1;
+          const index = pendingVersion ? response.findIndex((v:any) => String(v) === pendingVersion) : -1;
           setSelectedVersionIndex(index >= 0 ? index + 1 : -1);
           setSelectedVersion(index >= 0 ? pendingVersion! : '');
         } else {
